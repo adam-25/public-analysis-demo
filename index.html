@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LokDrishti · Public Sentiment Intelligence</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FA; --bg2:#FFFFFF; --panel:#FFFFFF; --panel2:#F7F9FC; --line:#E4E8F0; --line2:#CDD5E2;
+  --tx:#0F172A; --mut:#5B6478; --dim:#8A93A6;
+  --saf:#F26B0F; --saf2:#C2540A; --aap:#2563EB; --inc:#0E9F8E;
+  --pos:#059669; --neu:#94A3B8; --neg:#DC2626; --amb:#B45309; --vio:#7C3AED;
+  --r:14px; --sh:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Inter,"Noto Sans Gujarati",system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.gu{font-family:"Noto Sans Gujarati",Inter,sans-serif}
+.num{font-family:"Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{background:var(--bg2);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 210deg,var(--saf),#FF5F1F,var(--saf2),var(--saf));display:grid;place-items:center;box-shadow:0 4px 14px #f26b0f40}
+.logo i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff6}
+.brand b{font-size:17px;letter-spacing:-.2px}
+.brand small{display:block;color:var(--mut);font-size:11px;margin-top:-2px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav .sec{color:var(--dim);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;padding:10px 10px 5px}
+nav button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--mut);text-align:left;font-weight:500;transition:.15s}
+nav button:hover{background:var(--panel2);color:var(--tx)}
+nav button.on{background:#FFF3EA;color:var(--saf2);font-weight:600;box-shadow:inset 2px 0 0 var(--saf)}
+nav button kbd{margin-left:auto;font:600 10px Inter;color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+nav svg{width:17px;height:17px;flex:none;opacity:.9}
+.sidefoot{margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:11.5px;color:var(--mut);background:var(--panel)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pos);box-shadow:0 0 10px var(--pos);margin-right:6px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+main{padding:22px 30px 60px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:22px;letter-spacing:-.4px;font-weight:700}
+.top .sub{color:var(--mut);font-size:13px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--mut);font-size:12px;white-space:nowrap}
+.pill b{color:var(--tx);font-weight:600}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}
+.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0;box-shadow:var(--sh)}
+.card h3{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.2px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .gu{font-weight:400;color:var(--dim)}
+.card h3 .r{margin-left:auto}
+.page:not(#p-actions):not(#p-roadmap):not(#p-analyze):not(#p-ask) .card>h3:not(.no30)::after{content:"Last 30 days";font-size:10.5px;font-weight:500;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;letter-spacing:0}
+.card h2{font-size:18px;letter-spacing:-.3px;margin-bottom:6px}
+.kpi .v{font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.kpi .l{color:var(--mut);font-size:12px;margin-top:4px}
+.kpi .d{font-size:12px;margin-top:8px}
+.up{color:var(--pos)}.dn{color:var(--neg)}.am{color:var(--amb)}
+
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:24px 26px;border:1px solid #f26b0f40;background:radial-gradient(800px 240px at 0% 0%,#f26b0f14,transparent 60%),radial-gradient(600px 200px at 100% 100%,#2563eb10,transparent 60%),var(--panel);box-shadow:var(--sh)}
+.hero .tag{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--saf2);font-weight:600}
+.hero p{font-size:19px;font-weight:600;line-height:1.45;margin-top:8px;max-width:1080px;letter-spacing:-.2px}
+
+.bar{display:grid;grid-template-columns:1fr 46px;gap:10px;align-items:center;margin:9px 0}
+.bar .lb{font-size:13px;margin-bottom:5px}
+.bar .lb small{color:var(--mut);display:block;font-size:12px;margin-top:1px}
+.bar .tr{height:8px;border-radius:9px;background:#E9EDF4;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:9px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.bar .pc{text-align:right;font-weight:600;color:var(--mut);font-size:13px}
+
+.sov{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.sov div{display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);font-weight:400}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px}
+
+.alert{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0;padding-bottom:0}
+.alert .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-weight:800;font-size:14px}
+.alert b{font-size:13.5px;display:block}
+.alert p{color:var(--mut);font-size:12.5px;margin-top:2px}
+.lv-high .ic{background:#dc262612;color:var(--neg)}.lv-med .ic{background:#d9770618;color:var(--amb)}.lv-good .ic{background:#05966914;color:var(--pos)}
+
+.heat{width:100%;border-collapse:separate;border-spacing:4px}
+.heat th{font-size:11.5px;color:var(--mut);font-weight:500;text-align:center;padding:4px;cursor:pointer}
+.heat th:hover{color:var(--tx)}
+.heat th:first-child{text-align:left;cursor:default}
+.heat td{height:40px;border-radius:8px;text-align:center;font-weight:600;font-size:13px;transition:transform .15s}
+.heat td:first-child{text-align:left;background:none;font-weight:500;padding-right:8px;min-width:220px}
+.heat td:first-child small{display:block;color:var(--dim);font-weight:400;font-size:11.5px}
+.heat td:not(:first-child):hover{transform:scale(1.06)}
+
+.acc{cursor:pointer;transition:.18s;position:relative;overflow:hidden}
+.acc:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 12px 30px rgba(15,23,42,.10)}
+.acc .hd{display:flex;gap:12px;align-items:center}
+.av{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;flex:none}
+.av.lg{width:66px;height:66px;border-radius:18px;font-size:22px}
+.acc .nm{font-weight:700;font-size:15px}
+.rl{color:var(--mut);font-size:12px}
+.sbar{display:flex;height:7px;border-radius:9px;overflow:hidden;margin:14px 0 8px;gap:2px}
+.acc .row{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.acc .net{font-size:22px;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.b-own,.b-BJP{background:#f26b0f14;color:var(--saf2)}.b-aap,.b-AAP{background:#2563eb14;color:#1D4ED8}.b-inc,.b-INC{background:#0e9f8e18;color:#0F766E}.b-IND,.b-SP{background:#7c3aed14;color:#6D28D9}
+.b-pos{background:#05966914;color:var(--pos)}.b-neg{background:#dc262612;color:var(--neg)}.b-neu{background:#94a3b826;color:#475569}
+.b-amb{background:#d9770618;color:var(--amb)}.b-vio{background:#7c3aed14;color:#6D28D9}
+
+.rep-hd{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.rep-hd h2{font-size:26px;letter-spacing:-.6px}
+.rep-hd .meta{color:var(--mut);font-size:13px;margin-top:2px}
+.links{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.links a{font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--mut)}
+.links a:hover{color:var(--tx);border-color:var(--line2)}
+.back{color:var(--mut);font-size:13px;margin-bottom:14px;display:inline-flex;gap:6px}
+.back:hover{color:var(--tx)}
+.summary{font-size:15px;line-height:1.6;padding:16px 18px;border-radius:12px;background:#f26b0f0a;border:1px solid #f26b0f33}
+.summary.opp{background:#2563eb0a;border-color:#2563eb30}
+.donutwrap{display:flex;align-items:center;gap:22px}
+.donut{width:132px;height:132px;border-radius:50%;position:relative;flex:none}
+.donut::after{content:"";position:absolute;inset:17px;border-radius:50%;background:var(--panel)}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;z-index:1;text-align:center;font-size:12px;color:var(--mut)}
+.donut b{display:block;font-size:26px;color:var(--tx);font-family:"Space Grotesk"}
+.postbars{display:flex;align-items:center;gap:3px;height:120px;position:relative}
+.postbars::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line2)}
+.postbars div{flex:1;height:100%;position:relative}
+.postbars i{display:block;border-radius:3px;width:100%}
+ul.clean{list-style:none}
+ul.clean li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+ul.clean li:last-child{border:0}
+ul.clean li .n{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none;margin-top:1px}
+.n-s{background:#f26b0f18;color:var(--saf2)}.n-r{background:#dc262612;color:var(--neg)}.n-b{background:#2563eb14;color:#1D4ED8}.n-g{background:#05966914;color:var(--pos)}
+.quote{padding:11px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);margin-bottom:9px;display:flex;gap:12px;align-items:flex-start}
+.quote p{flex:1;font-size:13.5px}
+.quote .pf{font-size:10.5px;color:var(--dim);font-weight:700;width:22px;flex:none;margin-top:2px}
+.mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mini div{padding:12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}
+.mini small{color:var(--mut);font-size:11.5px;display:block}
+.mini b{font-size:14px}
+
+table.cmp{width:100%;border-collapse:collapse;font-size:13px}
+table.cmp th{color:var(--mut);font-weight:500;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}
+table.cmp td{padding:10px;border-bottom:1px solid var(--line)}
+table.cmp tr.click{cursor:pointer}
+table.cmp tr.click:hover td{background:#F7F9FC}
+table.cmp tr.sel td{background:#f26b0f0d}
+table.cmp td.c,table.cmp th.c{text-align:center}
+.gapbar{position:relative;height:8px;background:#E9EDF4;border-radius:6px;width:120px;display:inline-block;vertical-align:middle}
+.gapbar i{position:absolute;top:0;bottom:0;border-radius:6px}
+.gapbar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--line2)}
+
+.nar{padding:20px;border-radius:16px;background:var(--panel);box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:16px}
+.nar .nh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.nar h4{font-size:17px;line-height:1.35;letter-spacing:-.2px;flex:1;min-width:280px}
+.nar .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px;font-weight:600}
+.nar p{font-size:13.5px;color:#334155}
+.vs{display:grid;grid-template-columns:110px 1fr 1fr;gap:6px 10px;align-items:center;font-size:12.5px}
+.vs .h{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.vs .t{height:20px;border-radius:5px;display:flex;align-items:center;padding:0 8px;font-weight:700;font-size:11.5px;color:#fff;min-width:44px;transition:width .8s}
+.pb{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:4px}
+.pb td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.pb td:first-child{color:var(--tx)}
+.pb td{color:var(--mut)}
+
+.inbox{display:flex;gap:10px;margin-top:6px}
+.inbox input{flex:1;background:var(--bg2);border:1px solid var(--line2);border-radius:12px;padding:15px 16px;color:var(--tx);font-size:15px;outline:none}
+.inbox input:focus{border-color:var(--saf);box-shadow:0 0 0 4px #f26b0f18}
+.btn{background:linear-gradient(135deg,#F7801F,var(--saf));color:#fff;font-weight:700;border-radius:12px;padding:0 22px;box-shadow:0 6px 16px #f26b0f33;transition:.15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.btn.ghost{background:var(--panel2);color:var(--tx);box-shadow:none;border:1px solid var(--line2);padding:8px 13px;font-weight:600;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;color:var(--mut);transition:.15s}
+.chip:hover,.chip.on{color:var(--tx);border-color:var(--saf)}
+.chip.on{background:#f26b0f12}
+.steps{margin-top:22px;display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);opacity:.35;transition:.3s}
+.step.run{opacity:1;border-color:var(--saf)}
+.step.ok{opacity:1}
+.step .s{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center;font-size:12px}
+.step.run .s{border-color:var(--saf);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.ok .s{background:var(--pos);border-color:var(--pos);color:#fff}
+.step small{margin-left:auto;color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pipe div{padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.pipe div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--saf);font-weight:700}
+.pipe b{display:block;font-size:14px;margin:6px 0 4px}
+.pipe p{font-size:12.5px;color:var(--mut)}
+.pipe .ix{font-size:11px;color:var(--saf2);font-weight:700;letter-spacing:1px}
+.phase{position:relative;padding:18px 18px 18px 22px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.phase::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--c,var(--saf))}
+.phase h4{font-size:16px;margin:4px 0 8px}
+.phase ul{padding-left:18px;color:#334155;font-size:13px}
+.phase li{margin:4px 0}
+.phase .when{font-size:11.5px;color:var(--mut);font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+
+.ans{margin-top:16px;padding:18px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);display:none}
+.ans.show{display:block;animation:fade .4s}
+.ans .body{font-size:14.5px;line-height:1.65}
+.ans .body p{margin-bottom:8px}
+.ans .body ul{padding-left:18px;margin:4px 0 8px}
+.ans small{display:block;margin-top:10px;color:var(--mut)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.calendar div{padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+.calendar b{display:block;color:#1D4ED8;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.week{padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);position:relative}
+.week .w{font-size:11px;letter-spacing:1px;color:var(--saf2);font-weight:700;text-transform:uppercase}
+.week h4{font-size:15px;margin:3px 0 8px}
+.week ul{padding-left:16px;font-size:12.5px;color:#334155}
+.week li{margin:4px 0}
+.say{padding:14px;border-radius:12px;font-size:14px}
+.say.them{background:#2563eb0a;border:1px solid #2563eb33}
+.say.us{background:#f26b0f0a;border:1px solid #f26b0f33}
+.say small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+
+.foot-note{margin-top:28px;color:var(--dim);font-size:11.5px;text-align:center}
+.page{display:none}
+.page.on{display:block;animation:fade .35s}
+.mt{margin-top:16px}.mt2{margin-top:26px}
+.muted{color:var(--mut)}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap}
+.sechead{display:flex;align-items:baseline;gap:10px;margin:28px 0 12px}
+.sechead h2{font-size:17px;letter-spacing:-.3px}
+.sechead span{color:var(--mut);font-size:13px}
+
+table.cmp{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.cmp>tbody{display:table;width:100%}
+.heatwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rep-hd{flex-wrap:wrap}
+.samp{border-color:#d9770655!important;color:var(--amb)!important}
+@media print{aside,.top .pill,.back,.btn{display:none!important}.app{display:block}body{background:#fff}}
+/* laptop 1280 / iPad Pro landscape 1366 */
+@media (max-width:1366px){nav button kbd,.brand small{display:none}nav button{white-space:nowrap}.app{grid-template-columns:210px 1fr}main{padding:20px 22px 50px}.g6{grid-template-columns:repeat(3,1fr)}.hero p{font-size:17px}.pipe{gap:10px}}
+/* iPad landscape (1024–1180) */
+@media (max-width:1180px){.g5{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.calendar{grid-template-columns:repeat(4,1fr)}.pipe{grid-template-columns:repeat(3,1fr)}.pipe div::after{display:none}.kpi .v{font-size:26px}.heat td:first-child{min-width:170px}}
+/* iPad portrait & small laptops: sidebar becomes a top bar */
+@media (max-width:1024px){
+  .app{grid-template-columns:1fr}
+  aside{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .brand small,.sidefoot,nav .sec,nav button kbd{display:none}
+  nav{flex-direction:row;gap:4px}
+  nav button{white-space:nowrap;padding:8px 10px}
+  main{padding:18px 18px 40px}
+  .g3,.g21,.g12,.g2{grid-template-columns:1fr}
+  .top h1{font-size:20px}
+  #seatTable tr>*:nth-child(2),#seatTable tr>*:nth-child(3){display:none}
+}
+@media (max-width:700px){.g4,.g5,.g6,.calendar,.pipe{grid-template-columns:1fr 1fr}.inbox{flex-direction:column}.btn{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo"><i></i></div><div><b>LokDrishti</b><small class="gu">લોકદૃષ્ટિ · Public Sentiment AI</small></div></div>
+    <nav id="nav"></nav>
+    <div class="sidefoot"><span class="dot"></span><b style="color:var(--tx)">11 accounts · 38 seats</b><br><span id="sfUpd"></span></div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div><h1 id="pt">State Pulse</h1><div class="sub" id="ps"></div></div>
+      <div class="sp"></div>
+      <span class="pill">📍 <b>Gujarat</b></span>
+      <span class="pill">🗓 <b id="win"></b> · last 30 days</span>
+      <span class="pill">IG · FB · X · YT</span>
+      <span class="pill samp" title="All online figures and comments in this demo are illustrative">● Sample data</span>
+    </div>
+
+    <section class="page on" id="p-overview">
+      <div class="hero"><div class="tag">This month’s headline · આ મહિનાનું તારણ</div><p id="headline"></p></div>
+      <div class="grid g4 mt" id="kpis"></div>
+      <div class="grid g21 mt">
+        <div class="card"><h3>Daily interactions by party (k) <span class="gu">· પક્ષ પ્રમાણે ચર્ચા</span><span class="r legend" id="momLeg"></span></h3><div id="momentum"></div></div>
+        <div class="card"><h3>Share of voice <span class="gu">· ચર્ચામાં હિસ્સો</span></h3><div class="sov" id="sov"></div>
+          <h3 style="margin-top:18px">Net sentiment <span class="gu">· લોકમિજાજ</span></h3><div id="netsent"></div>
+          <p class="muted" style="font-size:12px;margin-top:10px">Net = % positive − % negative comments under each party’s own accounts.</p></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card" style="border-color:#2563eb40"><h3 style="color:#1D4ED8">Why people are positive about AAP <span class="gu">· એમના તરફ કેમ?</span></h3><div id="whyThem"></div></div>
+        <div class="card" style="border-color:#dc262640"><h3 style="color:var(--neg)">Why people are negative about BJP <span class="gu">· આપણી સામે કેમ?</span></h3><div id="whyUs"></div></div>
+      </div>
+      <div class="grid g2 mt">
+        <div class="card"><h3>Alerts for the IT cell <span class="gu">· ચેતવણી</span></h3><div id="alerts"></div></div>
+        <div class="card"><h3>Seats to watch <span class="gu">· બેઠક પ્રમાણે</span><span class="r"><button class="btn ghost" onclick="go('seats')">Open Seat Watch →</button></span></h3><div id="ovSeats"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-seats">
+      <div class="grid g6" id="seatKpis"></div>
+      <div class="card mt">
+        <h3>Assembly pulse poll — online mood by seat <span class="gu">· વિધાનસભા પ્રમાણે</span><span class="r muted" style="font-weight:400;font-size:12px">Click a seat for details</span></h3>
+        <div class="chips" id="seatFilters" style="margin:0 0 6px"></div>
+        <div class="chips" id="seatStatus" style="margin:6px 0 12px"></div>
+        <div style="overflow:auto"><table class="cmp" id="seatTable"></table></div>
+      </div>
+      <div class="card mt" id="seatDetail" style="display:none"></div>
+      <div class="grid g2 mt">
+        <div class="card" style="border-color:#dc262640"><h3 style="color:var(--neg)">⚠ Seats we won in 2022 where online mood has turned</h3><div id="flipRisk"></div></div>
+        <div class="card" style="border-color:#05966940"><h3 style="color:var(--pos)">🎯 Opposition seats where we now lead online</h3><div id="flipChance"></div></div>
+      </div>
+      <div class="card mt"><h3>Leader pulse poll — state-wide vs home constituency</h3><table class="cmp" id="leaderPoll"></table></div>
+      <div class="card mt"><h3 class="no30">How the ground-effect signal is calculated <span class="r badge b-amb">Model — calibrated against ground surveys in the pilot</span></h3>
+        <div class="grid g4">
+          <div><b>1 · 2022 result</b><p class="muted" style="font-size:12.5px;margin-top:4px">Who won, who came second, by-poll changes (ECI data).</p></div>
+          <div><b>2 · Online mood gap</b><p class="muted" style="font-size:12.5px;margin-top:4px">BJP net sentiment minus the strongest opposition party, seat-tagged comments.</p></div>
+          <div><b>3 · Local issue heat</b><p class="muted" style="font-size:12.5px;margin-top:4px">How hot the seat’s top issue is, and whether we answer it.</p></div>
+          <div><b>4 · Opposition activity</b><p class="muted" style="font-size:12.5px;margin-top:4px">Posts, visits and replies by rival leaders in the seat.</p></div>
+        </div>
+        <p class="muted mt" style="font-size:12.5px">Online mood is a signal, not a vote count. It shows where to send attention first. The pilot checks it against booth-level feedback from karyakartas.</p>
+      </div>
+    </section>
+
+    <section class="page" id="p-leaders">
+      <div class="grid g3" id="ownGrid"></div>
+      <div class="card mt"><h3>Leader comparison</h3><table class="cmp" id="glance"></table></div>
+    </section>
+
+    <section class="page" id="p-opposition">
+      <div class="grid g3" id="oppGrid"></div>
+      <div class="card mt"><h3>What is average, what is not — benchmarks (last 30 days)</h3><table class="cmp" id="bench"></table></div>
+      <div class="grid g2 mt">
+        <div class="card" style="border-color:#2563eb40"><h3 style="color:#1D4ED8">Where they are winning</h3><ul class="clean" id="theyWin"></ul></div>
+        <div class="card" style="border-color:#05966940"><h3 style="color:var(--pos)">Where we can win</h3><ul class="clean" id="weWin"></ul></div>
+      </div>
+      <div class="card mt"><h3>AAP’s weekly content rotation (detected pattern) <span class="r muted" style="font-weight:400;font-size:12px">Post our fact the day before</span></h3><div class="calendar" id="cal"></div></div>
+      <div class="card mt"><h3>Opposition-held and contested seats</h3><div style="overflow:auto"><table class="cmp" id="oppSeats"></table></div></div>
+      <div class="card mt"><h3>Head-to-head: account by account</h3><div style="overflow:auto"><table class="cmp" id="h2h"></table></div></div>
+    </section>
+
+    <section class="page" id="p-report"></section>
+
+    <section class="page" id="p-issues">
+      <div class="card"><h3>Issue heat by region <span class="gu">· વિસ્તાર પ્રમાણે મુદ્દા</span><span class="r legend"><span><i style="background:#DC2626"></i>Hurts us</span><span><i style="background:#D97706"></i>Mixed</span><span><i style="background:#059669"></i>Helps us</span></span></h3>
+        <div class="heatwrap"><table class="heat" id="heat"></table></div>
+        <p class="muted" style="font-size:12px;margin-top:10px">Darker = more people talking about it (per 1,000 comments). Click a region name for the full regional report, or a cell for the issue.</p>
+      </div>
+      <div class="card mt" id="heatDetail" style="display:none"></div>
+      <div class="chips mt2" id="regTabs"></div>
+      <div id="regionPanel" class="mt"></div>
+    </section>
+
+    <section class="page" id="p-narratives">
+      <div class="grid g4" id="narKpis"></div>
+      <div class="mt" id="nars"></div>
+    </section>
+
+    <section class="page" id="p-actions">
+      <div class="card" style="border-color:#f26b0f55"><h3 style="color:var(--saf2)">⚡ Quick wins — next 7 days</h3><div class="grid g5" id="quick"></div></div>
+      <div class="sechead"><h2>30-day plan</h2><span>Week by week</span></div>
+      <div class="grid g4" id="weeks"></div>
+      <div class="sechead"><h2>IT cell</h2><span>Content, response, speed, creators, data</span></div>
+      <div class="grid g3" id="itGrid"></div>
+      <div class="sechead"><h2>Ground workers (Karyakartas)</h2><span>Booth, farmers, diamond belt, youth & women</span></div>
+      <div class="grid g4" id="groundGrid"></div>
+      <div class="sechead"><h2>Leaders</h2><span>One clear job each</span></div>
+      <div class="card"><table class="cmp" id="leadTable"></table></div>
+      <div class="grid g21 mt">
+        <div class="card"><h3>Content idea bank</h3><table class="cmp" id="bank"></table></div>
+        <div>
+          <div class="card"><h3>30-day targets</h3><table class="cmp" id="kpiT"></table></div>
+          <div class="card mt" style="border-color:#dc262640"><h3 style="color:var(--neg)">Don’t</h3><ul class="clean" id="donts"></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="p-analyze">
+      <div class="card" style="padding:26px">
+        <h3 style="font-size:15px;color:var(--tx)">Paste any public profile or post link <span class="gu">· કોઈપણ લિંક પેસ્ટ કરો</span></h3>
+        <p class="muted" style="margin-bottom:10px">Instagram, Facebook, X (Twitter) or YouTube. LokDrishti reads 30 days of posts and comments and writes the report.</p>
+        <div class="inbox"><input id="url" placeholder="https://www.instagram.com/…" autocomplete="off"><button class="btn" id="runBtn">Analyze</button></div>
+        <div class="chips" id="chips"></div>
+        <div class="steps" id="steps"></div>
+        <div id="anaMsg"></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-ask">
+      <div class="card" style="padding:26px">
+        <h3 style="font-size:15px;color:var(--tx)">Ask a question in Gujarati, Hindi or English <span class="gu">· ગુજરાતીમાં પૂછો</span></h3>
+        <p class="muted" style="margin-bottom:10px">Ask about any leader, seat, region, issue or party. Answers come from the loaded data, with sources.</p>
+        <div class="inbox"><input id="askIn" class="gu" placeholder="દા.ત. સૌરાષ્ટ્રમાં ખેડૂતો શું કહે છે? / Katargam ma shu chale che?"><button class="btn" id="askBtn">Ask</button></div>
+        <div class="chips" id="qchips"></div>
+        <div class="ans" id="ans"><div class="body" id="ansText"></div><small id="ansSrc"></small></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-roadmap">
+      <div class="card"><h3>How LokDrishti works</h3>
+        <div class="pipe">
+          <div><span class="ix">01 · COLLECT</span><b>Public posts & comments</b><p>Instagram, Facebook, X, YouTube — leaders, karyakartas, IT team, party pages, opposition, local news.</p></div>
+          <div><span class="ix">02 · UNDERSTAND</span><b>Gujarati-first AI</b><p>Reads ગુજરાતી, हिंदी, English and Roman Gujarati (“saru kaam”), sarcasm and emojis.</p></div>
+          <div><span class="ix">03 · MAP</span><b>Issues, narratives, seats</b><p>Groups comments into issues and narratives and tags them to the 182 assembly seats.</p></div>
+          <div><span class="ix">04 · COMPARE</span><b>Us vs them</b><p>BJP vs AAP vs INC: share of voice, mood, speed, what works, what is rising.</p></div>
+          <div><span class="ix">05 · ACT</span><b>Reports & alerts</b><p>Daily Gujarati brief, WhatsApp alerts, tasks for IT cell, karyakartas and leaders.</p></div>
+        </div>
+      </div>
+      <div class="grid g4 mt">
+        <div class="phase" style="--c:#059669"><span class="when">Today</span><h4>Demo</h4><ul><li>11 accounts, 30 days</li><li>38 seats, 6 regions</li><li>Leader & opposition reports</li><li>Narratives, issues, action plan</li></ul></div>
+        <div class="phase" style="--c:var(--saf)"><span class="when">Month 1</span><h4>Pilot</h4><ul><li>50 accounts, 10 assembly seats</li><li>Live collection, refreshed daily</li><li>Daily Gujarati brief + WhatsApp alerts</li><li>Weekly review with IT cell</li></ul></div>
+        <div class="phase" style="--c:var(--aap)"><span class="when">Months 2–4</span><h4>State rollout</h4><ul><li>All 182 seats</li><li>Every MLA, district & taluka unit, karyakarta & IT-team account</li><li>Seat-wise reports & leaderboards</li><li>Reel / video transcription</li></ul></div>
+        <div class="phase" style="--c:#7C3AED"><span class="when">Election 2027</span><h4>War room</h4><ul><li>Real-time narrative early-warning</li><li>Candidate & booth-level reports</li><li>Ground feedback app for karyakartas</li><li>Counter-content drafts in 1 hour</li></ul></div>
+      </div>
+      <div class="grid g3 mt">
+        <div class="card"><h3>What the party gets</h3><ul class="clean">
+          <li><span class="n n-g">✓</span>Know what people are angry about — by seat, before it trends</li>
+          <li><span class="n n-g">✓</span>A report card for every leader’s social media</li>
+          <li><span class="n n-g">✓</span>See every opposition narrative within hours</li>
+          <li><span class="n n-g">✓</span>Clear weekly tasks for IT cell and karyakartas</li></ul></div>
+        <div class="card"><h3>Who uses it</h3><ul class="clean">
+          <li><span class="n n-s">1</span>State IT cell — daily dashboard & alerts</li>
+          <li><span class="n n-s">2</span>State leadership — weekly brief</li>
+          <li><span class="n n-s">3</span>MLAs & candidates — own report card</li>
+          <li><span class="n n-s">4</span>District teams — local issue list</li></ul></div>
+        <div class="card"><h3>Trust & safety</h3><ul class="clean">
+          <li><span class="n n-b">●</span>Only public posts and comments</li>
+          <li><span class="n n-b">●</span>No profiling of individual citizens — aggregate insights only</li>
+          <li><span class="n n-b">●</span>Every finding links back to the original posts</li>
+          <li><span class="n n-b">●</span>Access by role; data stays with the party</li></ul></div>
+      </div>
+    </section>
+
+    <div class="foot-note">LokDrishti demo build · All online figures and comments are illustrative sample data, not collected from social media · Live collection starts in the pilot · <span id="fUpd"></span></div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.LD, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const PC = p => (D.parties[p]||D.parties.IND).color;
+const ini = n => n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map(w=>w[0]).slice(0,2).join("");
+const net = a => a.sent.pos - a.sent.neg;
+const sgn = v => (v>0?"+":"") + v;
+const fmt = n => n.toLocaleString("en-IN");
+const own = D.accounts.filter(a=>a.side==="own"), opp = D.accounts.filter(a=>a.side==="opp");
+const NATL=["modi","shah"], stateOwn = own.filter(a=>!NATL.includes(a.id));
+const avgEng = stateOwn.reduce((s,a)=>s+a.eng,0)/stateOwn.length;
+const ST = { safe:["Safe","b-pos"], watch:["Watch","b-amb"], risk:["At risk","b-neg"], opp:["Opposition-held","b-aap"], chance:["Opportunity","b-vio"] };
+const NST = {strong:["Winning","b-pos"],partial:["Partial answer","b-amb"],weak:["Losing","b-neg"],none:["No response","b-neg"]};
+const pb = p => `<span class="badge b-${p}">${p}</span>`;
+
+const PAGES = [
+  ["overview","State Pulse","Intelligence",'<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
+  ["seats","Seat Watch","",'<path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'],
+  ["leaders","Our Leaders","",'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/>'],
+  ["opposition","Opposition Watch","",'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'],
+  ["issues","Issues by Region","",'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
+  ["narratives","Narrative War","",'<path d="M4 5h16v11H9l-5 4z"/>'],
+  ["actions","Action Plan","Action",'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
+  ["analyze","Analyze a Link","",'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'],
+  ["ask","Ask in Gujarati","",'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'],
+  ["roadmap","How it works & Plan","Proposal",'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>']
+];
+const TITLES = {
+  overview:"What Gujarat is saying online — 11 accounts, 30 days",
+  seats:"Assembly-wise online mood, 2022 result and risk",
+  leaders:"Report card for each BJP leader’s social media",
+  opposition:"What AAP and Congress do — what is working, where we can win",
+  issues:"Which issues are hot, where, and what to do",
+  narratives:"Stories competing for the public mind — and why we are losing some",
+  actions:"30-day plan for IT cell, karyakartas and leaders",
+  analyze:"Any public profile → report in minutes",
+  ask:"Ask the data a question, get an answer with sources",
+  roadmap:"From demo to the 2027 election war room"
+};
+$("#nav").innerHTML = PAGES.map((p,i)=>(p[2]?`<div class="sec">${p[2]}</div>`:"")+`<button data-p="${p[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${p[3]}</svg>${p[1]}<kbd>${(i+1)%10}</kbd></button>`).join("");
+$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+$("#win").textContent = D.meta.window; $("#sfUpd").textContent = "Updated " + D.meta.updated; $("#fUpd").textContent = "Data window " + D.meta.window;
+
+let curSide="own";
+function go(p){
+  $$(".page").forEach(e=>e.classList.remove("on"));
+  $("#p-"+p).classList.add("on");
+  const navP = p==="report" ? (curSide==="opp"?"opposition":"leaders") : p;
+  $$("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.p===navP));
+  if(p!=="report"){ const P=PAGES.find(x=>x[0]===p); $("#pt").textContent=P[1]; $("#ps").textContent=TITLES[p]; }
+  window.scrollTo({top:0});
+  setTimeout(fillBars,40);
+}
+function fillBars(){ $$(".page.on .tr i, .page.on .vs .t").forEach(i=>{ if(i.dataset.w) i.style.width=i.dataset.w+"%"; }); }
+const bar = (label,v,color,max=100,suffix="%",sub="") => `<div class="bar"><div><div class="lb">${label}${sub?`<small>${sub}</small>`:""}</div><div class="tr"><i data-w="${Math.min(100,v/max*100)}" style="background:${color}"></i></div></div><div class="pc num">${v}${suffix}</div></div>`;
+const sbar = s => `<div class="sbar"><i style="flex:${s.pos};background:var(--pos)"></i><i style="flex:${s.neu};background:var(--neu)"></i><i style="flex:${s.neg};background:var(--neg)"></i></div>`;
+const gapbar = g => { const w=Math.min(50,Math.abs(g)); return `<span class="gapbar"><i style="${g>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`};background:${g>=0?'var(--pos)':'var(--neg)'}"></i></span>`; };
+const seatHolder = s => s.now||s.w22;
+
+/* ---------- OVERVIEW ---------- */
+$("#headline").textContent = D.overview.headline;
+const T = D.overview.totals;
+const cnt = st => D.seats.filter(s=>s.status===st).length;
+$("#kpis").innerHTML = [
+  [fmt(T.posts),"Posts analysed",T.accounts+" accounts · 30 days"],
+  [fmt(T.comments),"Comments analysed","<span class='gu'>"+T.languages+"</span>"],
+  [D.seats.length,"Assembly seats mapped",`<span class="dn">${cnt("risk")} at risk</span> · <span style="color:#6D28D9">${cnt("chance")} opportunities</span>`],
+  [D.narratives.length,"Live narratives",`<span class="dn">${D.narratives.filter(n=>n.status==="weak"||n.status==="none").length} where we are losing or silent</span>`]
+].map(k=>`<div class="card kpi"><div class="v num">${k[0]}</div><div class="l">${k[1]}</div><div class="d muted">${k[2]}</div></div>`).join("");
+
+(function momentum(){
+  const W=760,H=230,P=28,M=D.overview.momentum,max=80,n=M.BJP.length;
+  const x=i=>P+i*(W-P*2)/(n-1), y=v=>H-P-(v/max)*(H-P*2);
+  let g="";
+  [0,20,40,60,80].forEach(v=>g+=`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="#E4E8F0" stroke-dasharray="3 4"/><text x="${P-8}" y="${y(v)+4}" fill="#8A93A6" font-size="10" text-anchor="end">${v}</text>`);
+  Object.keys(M).forEach(p=>{
+    const pts=M[p].map((v,i)=>`${x(i)},${y(v)}`).join(" ");
+    g+=`<polygon points="${x(0)},${y(0)} ${pts} ${x(n-1)},${y(0)}" fill="url(#g${p})" opacity=".55"/>`;
+    g+=`<polyline points="${pts}" fill="none" stroke="${PC(p)}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const off = p==="AAP"?-12:p==="BJP"?16:-10;
+    g+=`<circle cx="${x(n-1)}" cy="${y(M[p][n-1])}" r="4.5" fill="${PC(p)}"/><text x="${x(n-1)-10}" y="${y(M[p][n-1])+off}" fill="${PC(p)}" font-size="12" font-weight="700" text-anchor="end">${M[p][n-1]}k</text>`;
+  });
+  const defs=Object.keys(M).map(p=>`<linearGradient id="g${p}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${PC(p)}" stop-opacity=".35"/><stop offset="1" stop-color="${PC(p)}" stop-opacity="0"/></linearGradient>`).join("");
+  $("#momentum").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs>${defs}</defs>${g}<text x="${P}" y="${H-6}" fill="#8A93A6" font-size="10">15 Nov</text><text x="${W-P}" y="${H-6}" fill="#8A93A6" font-size="10" text-anchor="end">14 Dec</text></svg>`;
+  $("#momLeg").innerHTML=Object.keys(M).map(p=>`<span><i style="background:${PC(p)}"></i>${p}</span>`).join("");
+})();
+$("#sov").innerHTML = D.overview.shareOfVoice.map(s=>`<div style="flex:${s.v};background:${PC(s.p)}">${s.p} ${s.v}%</div>`).join("");
+$("#netsent").innerHTML = D.overview.netSentiment.map(s=>`<div class="bar"><div><div class="lb">${s.p}</div><div class="tr"><i data-w="${Math.abs(s.v)/40*100}" style="background:${s.v>=0?PC(s.p):'var(--neg)'}"></i></div></div><div class="pc num ${s.v>=0?'up':'dn'}">${sgn(s.v)}</div></div>`).join("");
+$("#whyThem").innerHTML = D.overview.whyThemPositive.map(r=>bar(r[0],r[1],'var(--aap)',35,"%",r[2])).join("");
+$("#whyUs").innerHTML = D.overview.whyUsNegative.map(r=>bar(r[0],r[1],'var(--neg)',35,"%",r[2])).join("");
+$("#alerts").innerHTML = D.overview.alerts.map(a=>`<div class="alert lv-${a.level}"><div class="ic">${a.level==="good"?"↑":"!"}</div><div><b>${a.t}</b><p>${a.d}</p></div></div>`).join("");
+$("#ovSeats").innerHTML = `<table class="cmp"><tr><th>Seat</th><th>2022</th><th class="c">BJP mood</th><th class="c">Opp mood</th><th>Status</th></tr>`+
+  D.seats.filter(s=>s.status==="risk").sort((a,b)=>(a.bjp-a.opp)-(b.bjp-b.opp)).slice(0,7).map(s=>`<tr class="click" onclick="go('seats');openSeat('${s.n}')"><td><b>${s.n}</b> <span class="muted" style="font-size:12px">${s.d}</span></td><td>${pb(s.w22)}</td><td class="c num ${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</td><td class="c num" style="color:${PC(s.op)}">${sgn(s.opp)}</td><td><span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span></td></tr>`).join("")+`</table>`;
+
+/* ---------- SEATS ---------- */
+let seatReg="All", seatSt="all";
+$("#seatKpis").innerHTML = [["all","Seats tracked",D.seats.length,"var(--tx)"],["safe","Safe",cnt("safe"),"var(--pos)"],["watch","Watch",cnt("watch"),"var(--amb)"],["risk","At risk",cnt("risk"),"var(--neg)"],["opp","Opposition-held",cnt("opp"),"#1D4ED8"],["chance","Opportunity",cnt("chance"),"#6D28D9"]]
+  .map(k=>`<div class="card kpi" style="cursor:pointer" onclick="seatSt='${k[0]}';renderSeats()"><div class="v num" style="color:${k[3]}">${k[2]}</div><div class="l">${k[1]}</div></div>`).join("");
+$("#seatFilters").innerHTML = ["All",...D.regions].map(r=>`<button class="chip" data-r="${r}">${r}</button>`).join("");
+$$("#seatFilters .chip").forEach(c=>c.onclick=()=>{seatReg=c.dataset.r;renderSeats();});
+$("#seatStatus").innerHTML = [["all","All status"],...Object.entries(ST).map(([k,v])=>[k,v[0]])].map(s=>`<button class="chip" data-s="${s[0]}">${s[1]}</button>`).join("");
+$$("#seatStatus .chip").forEach(c=>c.onclick=()=>{seatSt=c.dataset.s;renderSeats();});
+function renderSeats(){
+  $$("#seatFilters .chip").forEach(c=>c.classList.toggle("on",c.dataset.r===seatReg));
+  $$("#seatStatus .chip").forEach(c=>c.classList.toggle("on",c.dataset.s===seatSt));
+  const rows = D.seats.filter(s=>(seatReg==="All"||s.r===seatReg)&&(seatSt==="all"||s.status===seatSt));
+  $("#seatTable").innerHTML = `<tr><th>Seat</th><th>District</th><th>Region</th><th>2022 winner</th><th>Now</th><th class="c">BJP mood</th><th class="c">Main rival mood</th><th class="c">Gap</th><th>Top local issue</th><th>Signal</th></tr>`+
+    rows.map(s=>{const g=s.bjp-s.opp;return `<tr class="click" data-n="${s.n}" onclick="openSeat('${s.n}')"><td><b>${s.n}</b>${s.mla?`<div class="muted" style="font-size:11.5px">${s.mla}</div>`:""}</td><td class="muted">${s.d}</td><td class="muted">${s.r}</td><td>${pb(s.w22)}</td><td>${s.now&&s.now!==s.w22?pb(s.now)+' <span class="muted" style="font-size:11px">by-poll</span>':'<span class="muted">—</span>'}</td><td class="c num ${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</td><td class="c num"><span style="color:${PC(s.op)}">${s.op} ${sgn(s.opp)}</span></td><td class="c">${gapbar(g)} <span class="num ${g>=0?'up':'dn'}" style="font-size:12px">${sgn(g)}</span></td><td>${s.issue}</td><td><span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span></td></tr>`}).join("") || `<tr><td colspan="10" class="muted">No seats match.</td></tr>`;
+}
+const STATUS_PLAY = {
+  risk:["Send the state president or a minister for a visible visit within 2 weeks","3 local proof videos (residents speaking) on the top issue","Karyakartas collect complaints door to door; post fixes weekly","Daily comment replies on the local MLA’s page"],
+  watch:["Local MLA posts a ‘my seat, my work’ report card every 2 weeks","Answer the top local issue with one proof post per week","Track weekly in LokDrishti"],
+  safe:["Keep the rhythm; use this seat’s success stories for nearby at-risk seats","Recruit local creators and supporters to amplify"],
+  opp:["Do not attack the sitting MLA online; build our local face","Show state work done in the seat (fact carousels)","Find 2–3 local beneficiary voices per month"],
+  chance:["Name a local BJP face now and give them a content plan","Target the top local issue with visible action","Weekly beneficiary video; karyakarta drive on welfare schemes"]
+};
+function openSeat(n){
+  const s=D.seats.find(x=>x.n===n); if(!s) return;
+  $$("#seatTable tr").forEach(r=>r.classList.toggle("sel",r.dataset.n===n));
+  const rd=D.regionDetail[s.r], g=s.bjp-s.opp, el=$("#seatDetail");
+  el.style.display="block";
+  el.innerHTML = `<h3 class="no30"><b style="color:var(--tx);font-size:16px">${s.n}</b> · ${s.d} district · ${s.r} <span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span><span class="r"><button class="btn ghost" onclick="$('#seatDetail').style.display='none'">Close</button></span></h3>
+  <div class="grid g4">
+    <div class="kpi"><div class="v num">${pb(s.w22)}${s.now&&s.now!==s.w22?' → '+pb(s.now):''}</div><div class="l">2022 result${s.now&&s.now!==s.w22?' → by-poll':''}${s.mla?' · '+s.mla:''}</div></div>
+    <div class="kpi"><div class="v num ${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</div><div class="l">BJP online mood</div></div>
+    <div class="kpi"><div class="v num" style="color:${PC(s.op)}">${sgn(s.opp)}</div><div class="l">${s.op} online mood</div></div>
+    <div class="kpi"><div class="v num ${g>=0?'up':'dn'}">${sgn(g)}</div><div class="l">Gap (BJP − rival)</div></div>
+  </div>
+  <div class="grid g3 mt">
+    <div><div class="muted" style="font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase">AI read</div><p style="margin-top:6px">${s.note||"Stable seat; no unusual online activity."} Top local issue: <b>${s.issue}</b>.</p><p class="muted mt" style="font-size:12.5px">Regional context: ${rd.mood}</p></div>
+    <div><div class="muted" style="font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase">What people say here</div>${rd.quotes.slice(0,2).map(q=>`<div class="quote" style="margin-top:8px"><p class="gu">${q[0]}</p><span class="badge b-${q[1]}">${q[1]==="pos"?"Positive":q[1]==="neg"?"Negative":"Neutral"}</span></div>`).join("")}</div>
+    <div><div class="muted" style="font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--saf2)">Recommended plan</div><ul class="clean">${STATUS_PLAY[s.status].map((x,i)=>`<li><span class="n n-s">${i+1}</span>${x}</li>`).join("")}</ul></div>
+  </div>`;
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+const listSeats = arr => `<table class="cmp">`+arr.map(s=>`<tr class="click" onclick="openSeat('${s.n}')"><td><b>${s.n}</b> <span class="muted" style="font-size:12px">${s.d}</span></td><td>${pb(s.w22)}${s.now&&s.now!==s.w22?' → '+pb(s.now):''}</td><td class="num">BJP <span class="${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</span> vs <span style="color:${PC(s.op)}">${s.op} ${sgn(s.opp)}</span></td><td class="muted" style="font-size:12.5px">${s.issue}</td></tr>`).join("")+`</table>`;
+$("#flipRisk").innerHTML = listSeats(D.seats.filter(s=>seatHolder(s)==="BJP"&&s.opp>s.bjp).sort((a,b)=>(a.bjp-a.opp)-(b.bjp-b.opp)));
+$("#flipChance").innerHTML = listSeats(D.seats.filter(s=>seatHolder(s)!=="BJP"&&s.bjp>s.opp).sort((a,b)=>(b.bjp-b.opp)-(a.bjp-a.opp)));
+$("#leaderPoll").innerHTML = `<tr><th>Leader</th><th class="c">State-wide approval</th><th>Home seat</th><th class="c">Home approval</th><th class="c">Difference</th><th>What it means</th></tr>`+
+  own.filter(a=>a.home).map(a=>{const d=a.home.approval-a.sent.pos;return `<tr class="click" onclick="openRep('${a.id}')"><td><b>${a.name}</b></td><td class="c num">${a.sent.pos}%</td><td>${a.home.seat}</td><td class="c num">${a.home.approval}%</td><td class="c num ${d>=0?'up':'dn'}">${sgn(d)}</td><td class="muted" style="font-size:12.5px">${a.home.note}</td></tr>`}).join("");
+renderSeats();
+
+/* ---------- ACCOUNT CARDS ---------- */
+function card(a){
+  const n=net(a);
+  return `<div class="card acc" onclick="openRep('${a.id}')">
+    <div class="hd"><div class="av" style="background:${PC(a.party)}">${ini(a.name)}</div><div style="min-width:0"><div class="nm">${a.name} <span class="gu muted" style="font-weight:400;font-size:12.5px">${a.gu}</span></div><div class="rl">${a.role}</div></div></div>
+    ${sbar(a.sent)}
+    <div class="row"><span>😊 ${a.sent.pos}%</span><span>😐 ${a.sent.neu}%</span><span>😠 ${a.sent.neg}%</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px">
+      <div><div class="net num ${n>=0?'up':'dn'}">${sgn(n)}</div><div class="rl">Net sentiment</div></div>
+      <div style="text-align:right">${pb(a.party)}<div class="rl" style="margin-top:6px">${fmt(a.comments)} comments · ${a.posts} posts</div></div>
+    </div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px"><span class="muted">${a.side==="own"?"Top complaint":"Main narrative"}: </span>${a.side==="own"?a.complaints[0][0]:a.pushes[0]}</div>
+  </div>`;
+}
+$("#ownGrid").innerHTML = own.map(card).join("");
+$("#oppGrid").innerHTML = opp.map(card).join("");
+$("#glance").innerHTML = `<tr><th>Account</th><th class="c">Net</th><th class="c">Posts</th><th class="c">Engagement</th><th class="c">Replies</th><th class="c">Video</th><th class="c">Gujarati</th><th>Top complaint</th><th>Biggest fix</th></tr>` +
+  own.map(a=>`<tr class="click" onclick="openRep('${a.id}')"><td><b>${a.name}</b></td><td class="c num ${net(a)>=0?'up':'dn'}">${sgn(net(a))}</td><td class="c num">${a.posts}</td><td class="c num">${a.eng}×</td><td class="c num ${a.reply<1?'dn':''}">${a.reply}%</td><td class="c num ${a.reels<40?'am':''}">${a.reels}%</td><td class="c num">${a.gujarati}%</td><td class="muted">${a.complaints[0][0]}</td><td style="font-size:12.5px">${a.actions[0]}</td></tr>`).join("");
+
+/* ---------- OPPOSITION ---------- */
+$("#bench").innerHTML = `<tr><th>Metric</th><th class="c" style="color:var(--saf2)">BJP avg</th><th class="c" style="color:#1D4ED8">AAP avg</th><th class="c" style="color:#0F766E">INC avg</th><th class="c">Healthy target</th><th>Verdict for BJP</th></tr>`+
+  D.benchmarks.map(b=>{const better = b[6]? b[1]>=b[2] : b[1]<=b[2]; const gap = b[6]? (b[2]/b[1]) : (b[1]/b[2]);
+    const verdict = better? `<span class="badge b-pos">Ahead of AAP</span>` : gap>2? `<span class="badge b-neg">Far below — ${gap.toFixed(1)}× behind AAP</span>` : `<span class="badge b-amb">Below AAP</span>`;
+    return `<tr><td>${b[0]}</td><td class="c num" style="font-weight:700">${b[1]}${b[5]}</td><td class="c num">${b[2]}${b[5]}</td><td class="c num">${b[3]}${b[5]}</td><td class="c muted">${b[4]}</td><td>${verdict}</td></tr>`}).join("");
+$("#theyWin").innerHTML = D.whereTheyWin.map((x,i)=>`<li><span class="n n-b">${i+1}</span><div><b>${x[0]}</b><div class="muted" style="font-size:12.5px">${x[1]}</div></div></li>`).join("");
+$("#weWin").innerHTML = D.whereWeCanWin.map((x,i)=>`<li><span class="n n-g">${i+1}</span><div><b>${x[0]}</b><div class="muted" style="font-size:12.5px">${x[1]}</div></div></li>`).join("");
+$("#cal").innerHTML = D.aapCalendar.map(c=>`<div><b>${c[0]}</b>${c[1]}</div>`).join("");
+$("#oppSeats").innerHTML = `<tr><th>Seat</th><th>Region</th><th>2022</th><th>Rival</th><th class="c">Rival mood</th><th class="c">BJP mood</th><th>Their issue</th><th>Signal</th></tr>`+
+  D.seats.filter(s=>s.status==="opp"||s.status==="risk"||s.status==="chance").sort((a,b)=>b.opp-a.opp).map(s=>`<tr class="click" onclick="go('seats');openSeat('${s.n}')"><td><b>${s.n}</b></td><td class="muted">${s.r}</td><td>${pb(s.w22)}</td><td>${pb(s.op)}</td><td class="c num" style="color:${PC(s.op)}">${sgn(s.opp)}</td><td class="c num ${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</td><td>${s.issue}</td><td><span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span></td></tr>`).join("");
+const H2H = [ ["Posts (30 days)", a=>a.posts], ["Engagement index", a=>a.eng+"×"], ["Replies to comments", a=>a.reply+"%"], ["Videos / reels share", a=>a.reels+"%"], ["Gujarati content share", a=>a.gujarati+"%"], ["Net sentiment", a=>sgn(net(a))] ];
+const h2hAcc = [D.accounts.find(a=>a.id==="modi"),D.accounts.find(a=>a.id==="bhupendra"),D.accounts.find(a=>a.id==="harsh"),D.accounts.find(a=>a.id==="bjpguj"),...opp];
+$("#h2h").innerHTML = `<tr><th>Metric</th>${h2hAcc.map(a=>`<th class="c"><span style="color:${PC(a.party)}">●</span> ${a.name}</th>`).join("")}</tr>` + H2H.map(m=>`<tr><td class="muted">${m[0]}</td>${h2hAcc.map(a=>`<td class="c num">${m[1](a)}</td>`).join("")}</tr>`).join("")
+  + `<tr><td colspan="${h2hAcc.length+1}" style="color:var(--saf2);font-size:13px">→ Gopal Italia wins on speed, video and Gujarati. Our gap is not reach — it is replies, proof and raw local video.</td></tr>`;
+
+/* ---------- REPORT ---------- */
+function seeded(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return()=>((h=(h*1103515245+12345)|0)>>>0)/4294967296;}
+function openRep(id){
+  const a=D.accounts.find(x=>x.id===id); curSide=a.side;
+  const n=net(a), o=a.side==="opp", r=seeded(id);
+  const posts=[...Array(30)].map(()=>Math.max(-90,Math.min(95,Math.round(n*0.7+(r()-.5)*140))));
+  const lk=[["x","X"],["ig","Instagram"],["fb","Facebook"],["yt","YouTube"]].map(([k,l])=>a.links[k]?`<a href="${a.links[k]}" target="_blank" rel="noopener">${l} ↗</a>`:"").join("");
+  const engDelta = `Gujarat BJP leader avg ${avgEng.toFixed(1)}× · ${a.eng>=avgEng?'<span class="up">above</span>':'<span class="dn">below</span>'}`;
+  const homeSeat = a.home && D.seats.find(s=>s.n===a.home.seat);
+  $("#pt").textContent = a.name; $("#ps").textContent = (o ? "Opposition report · " : "Leader report · ")+a.role;
+  $("#p-report").innerHTML = `
+  <a class="back" href="javascript:go('${o?'opposition':'leaders'}')">← Back to ${o?'Opposition Watch':'Our Leaders'}</a>
+  <div class="rep-hd"><div class="av lg" style="background:${PC(a.party)}">${ini(a.name)}</div>
+    <div><h2>${a.name} <span class="gu muted" style="font-size:18px;font-weight:400">${a.gu}</span></h2>
+    <div class="meta">${a.role} · ${a.posts} posts · ${fmt(a.comments)} comments analysed · ${D.meta.window}</div><div class="links">${lk}</div></div>
+    <div style="margin-left:auto"><button class="btn ghost" onclick="window.print()">⤓ Export PDF</button></div></div>
+  <div class="summary ${o?'opp':''}"><b style="color:${o?'#1D4ED8':'var(--saf2)'}">AI summary · </b>${a.summary}</div>
+  <div class="grid g4 mt">
+    <div class="card kpi"><div class="v num ${n>=0?'up':'dn'}">${sgn(n)}</div><div class="l">Net sentiment</div><div class="d muted">${a.sent.pos}% positive · ${a.sent.neg}% negative</div></div>
+    <div class="card kpi"><div class="v num">${a.eng}×</div><div class="l">Engagement index</div><div class="d muted">${engDelta}</div></div>
+    <div class="card kpi"><div class="v num ${a.reply<1?'dn':'up'}">${a.reply}%</div><div class="l">Comments replied to</div><div class="d muted">${NATL.includes(a.id)?"Normal for national leaders — state team must reply":a.reply<1?"Critics own the thread":"Active in comments"}</div></div>
+    <div class="card kpi"><div class="v num">${a.reels}%</div><div class="l">Posts that are video / reels</div><div class="d muted">${a.gujarati}% in Gujarati</div></div>
+  </div>
+  ${a.home?`<div class="card mt"><h3>🏠 State-wide vs home constituency — pulse poll</h3><div class="grid g4">
+    <div class="kpi"><div class="v num">${a.sent.pos}%</div><div class="l">State-wide approval (positive comments)</div></div>
+    <div class="kpi"><div class="v num">${a.home.approval}%</div><div class="l">Approval in ${a.home.seat}</div></div>
+    <div class="kpi"><div class="v num ${homeSeat&&homeSeat.bjp>=0?'up':'dn'}">${homeSeat?sgn(homeSeat.bjp):'—'}</div><div class="l">BJP mood in ${a.home.seat}${homeSeat?` vs ${homeSeat.op} ${sgn(homeSeat.opp)}`:''}</div></div>
+    <div><p style="font-size:13.5px">${a.home.note}</p>${homeSeat?`<p class="muted" style="font-size:12.5px;margin-top:6px">Local issue: <b style="color:var(--tx)">${homeSeat.issue}</b></p>`:''}</div></div></div>`:''}
+  <div class="grid g12 mt">
+    <div class="card"><h3>Comment mood</h3><div class="donutwrap">
+      <div class="donut" style="background:conic-gradient(var(--pos) 0 ${a.sent.pos}%,var(--neu) 0 ${a.sent.pos+a.sent.neu}%,var(--neg) 0)"><span><div><b>${a.sent.pos}%</b>positive</div></span></div>
+      <div class="legend" style="flex-direction:column;gap:8px"><span><i style="background:var(--pos)"></i>Positive ${a.sent.pos}%</span><span><i style="background:var(--neu)"></i>Neutral ${a.sent.neu}%</span><span><i style="background:var(--neg)"></i>Negative ${a.sent.neg}%</span></div></div></div>
+    <div class="card"><h3>Mood day by day — last 30 days <span class="r legend"><span><i style="background:var(--pos)"></i>net positive</span><span><i style="background:var(--neg)"></i>net negative</span></span></h3>
+      <div class="postbars">${posts.map((v,i)=>`<div title="Day ${i+1}: net ${sgn(v)}"><i style="height:${Math.abs(v)/2}%;background:${v>=0?'var(--pos)':'var(--neg)'};position:absolute;${v>=0?'bottom':'top'}:50%;opacity:${.55+Math.abs(v)/220}"></i></div>`).join("")}</div>
+      <div class="muted" style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span>15 Nov</span><span>14 Dec</span></div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>👍 What people like <span class="gu">· લોકોને શું ગમે છે</span></h3>${a.likes.map(l=>bar(l[0],l[1],'var(--pos)',40)).join("")}</div>
+    <div class="card"><h3>👎 What people complain about <span class="gu">· ફરિયાદો</span></h3>${a.complaints.map(l=>bar(l[0],l[1],'var(--neg)',40)).join("")}</div>
+  </div>
+  ${o ? `
+  <div class="grid g4 mt">
+    <div class="card"><h3>📣 Narratives they push</h3><ul class="clean">${a.pushes.map((x,i)=>`<li><span class="n n-b">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h3>⚡ Why it works for them</h3><ul class="clean">${a.works.map((x,i)=>`<li><span class="n n-r">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h3>🪫 Their weak spots</h3><ul class="clean">${a.weak.map((x,i)=>`<li><span class="n n-g">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="border-color:#f26b0f55"><h3 class="no30" style="color:var(--saf2)">🛡 How BJP should respond</h3><ul class="clean">${a.counter.map((x,i)=>`<li><span class="n n-s">${i+1}</span>${x}</li>`).join("")}</ul></div>
+  </div>` : `
+  <div class="grid g3 mt">
+    <div class="card"><h3>🙋 What people want</h3><ul class="clean">${a.wants.map((x,i)=>`<li><span class="n n-b">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div class="card"><h3>🔍 What is being missed</h3><ul class="clean">${a.missing.map((x,i)=>`<li><span class="n n-r">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div class="card" style="border-color:#f26b0f55"><h3 class="no30" style="color:var(--saf2)">✅ Recommended actions</h3><ul class="clean">${a.actions.map((x,i)=>`<li><span class="n n-s">${i+1}</span>${x}</li>`).join("")}</ul></div>
+  </div>`}
+  <div class="grid g21 mt">
+    <div class="card"><h3>💬 Voice of the comments <span class="gu">· લોકોના શબ્દો</span><span class="r muted" style="font-size:11px;font-weight:400">Sample comments · illustrative</span></h3>
+      ${a.quotes.map(q=>`<div class="quote"><span class="pf">${q[2]}</span><p class="gu">${q[0]}</p><span class="badge b-${q[1]}">${q[1]==="pos"?"Positive":q[1]==="neg"?"Negative":"Neutral"}</span></div>`).join("")}</div>
+    <div class="card"><h3>🎯 What works on this page</h3><div class="mini">
+      <div><small>Best post</small><b>${a.best.post}</b><div class="up num" style="font-weight:700">${a.best.x} avg</div></div>
+      <div><small>Weakest post</small><b>${a.worst.post}</b><div class="dn num" style="font-weight:700">${a.worst.x} avg</div></div>
+      <div><small>Best format</small><b>${a.format}</b></div>
+      <div><small>Best time to post</small><b>${a.time}</b></div></div></div>
+  </div>`;
+  go("report");
+}
+
+/* ---------- ISSUES ---------- */
+function heatColor(v,tone){ const a=(.08+v/100*.8).toFixed(2); return tone<0?`rgba(220,38,38,${a})`:tone>0?`rgba(5,150,105,${a})`:`rgba(217,119,6,${a})`; }
+$("#heat").innerHTML = `<tr><th>Issue</th>${D.regions.map(r=>`<th onclick="showRegion('${r}')">${r} ↗</th>`).join("")}</tr>` +
+  D.issues.map((is,ii)=>`<tr><td>${is.k}<small class="gu">${is.gu}</small></td>${is.v.map((v,ri)=>`<td class="num" style="background:${heatColor(v,is.tone)};color:${v>55?'#fff':'#0F172A'};cursor:pointer" onclick="heatClick(${ii},${ri})">${v}</td>`).join("")}</tr>`).join("");
+function heatClick(ii,ri){
+  const is=D.issues[ii], r=D.regions[ri], v=is.v[ri], el=$("#heatDetail");
+  const rd=D.regionDetail[r], hit=rd.issues.find(x=>x[0].split(" ")[0]===is.k.split(" ")[0]);
+  const nar=D.narratives.find(n=>n.regions.includes(r) && n.t.toLowerCase().includes(is.k.split(/[ ,&]/)[0].toLowerCase().slice(0,5)));
+  el.style.display="block";
+  el.innerHTML=`<h3>${is.k} · ${r} <span class="r badge ${is.tone<0?'b-neg':is.tone>0?'b-pos':'b-amb'}">${is.tone<0?'Hurts BJP':is.tone>0?'Helps BJP':'Mixed'}</span></h3>
+  <div class="grid g3"><div class="kpi"><div class="v num">${v}</div><div class="l">Intensity (per 1,000 comments, scaled)</div><div class="d muted">State rank: ${[...is.v].sort((a,b)=>b-a).indexOf(v)+1} of 6 regions</div></div>
+  <div><p style="font-size:14.5px">${hit?hit[2]:rd.mood}</p>${nar?`<p class="muted mt" style="font-size:12.5px">Linked narrative: <b style="color:var(--tx)">${nar.t}</b> — <span class="badge ${NST[nar.status][1]}">${NST[nar.status][0]}</span></p>`:""}</div>
+  <div><div class="muted" style="font-size:11px;letter-spacing:1px;font-weight:700;text-transform:uppercase;color:var(--saf2)">Do this</div><p style="font-size:13.5px;margin-top:6px">${nar?nar.counter:rd.actions[0]}</p></div></div>`;
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("#regTabs").innerHTML = D.regions.map(r=>`<button class="chip" data-r="${r}">${r}</button>`).join("");
+$$("#regTabs .chip").forEach(c=>c.onclick=()=>showRegion(c.dataset.r));
+function showRegion(r,noScroll){
+  $$("#regTabs .chip").forEach(c=>c.classList.toggle("on",c.dataset.r===r));
+  const rd=D.regionDetail[r], seats=D.seats.filter(s=>s.r===r);
+  $("#regionPanel").innerHTML = `
+  <div class="card"><h2>${r} <span class="muted" style="font-size:13px;font-weight:400">· ${rd.seats} assembly seats · ${rd.districts} · last 30 days</span></h2><p style="font-size:15px;margin-top:6px">${rd.mood}</p></div>
+  <div class="grid g3 mt">
+    <div class="card"><h3>Net sentiment by party</h3>${["BJP","AAP","INC"].map(p=>`<div class="bar"><div><div class="lb">${p}</div><div class="tr"><i data-w="${Math.abs(rd.net[p])/40*100}" style="background:${rd.net[p]>=0?PC(p):'var(--neg)'}"></i></div></div><div class="pc num ${rd.net[p]>=0?'up':'dn'}">${sgn(rd.net[p])}</div></div>`).join("")}</div>
+    <div class="card"><h3>Share of voice</h3><div class="sov">${["BJP","AAP","INC"].map(p=>`<div style="flex:${rd.sov[p]};background:${PC(p)}">${p} ${rd.sov[p]}%</div>`).join("")}</div>
+      <h3 style="margin-top:14px">Hotspot districts / areas</h3><div class="tagrow">${rd.hotspots.map(h=>`<span class="badge b-neg">${h}</span>`).join("")}</div></div>
+    <div class="card"><div class="say them"><small style="color:#1D4ED8">What the opposition says</small>${rd.theySay}</div><div class="say us mt"><small style="color:var(--saf2)">What we say today</small>${rd.weSay}</div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Top issues and why</h3>${rd.issues.map(x=>bar(x[0],x[1],'var(--neg)',100,"",x[2])).join("")}</div>
+    <div class="card"><h3>💬 What people say <span class="r muted" style="font-size:11px;font-weight:400">Sample comments</span></h3>${rd.quotes.map(q=>`<div class="quote"><p class="gu">${q[0]}</p><span class="badge b-${q[1]}">${q[1]==="pos"?"Positive":q[1]==="neg"?"Negative":"Neutral"}</span></div>`).join("")}
+      <h3 class="mt" style="color:var(--saf2)">✅ What to do in ${r}</h3><ul class="clean">${rd.actions.map((x,i)=>`<li><span class="n n-s">${i+1}</span>${x}</li>`).join("")}</ul></div>
+  </div>
+  <div class="card mt"><h3>Tracked seats in ${r}</h3>${listSeats(seats)}</div>`;
+  setTimeout(fillBars,40);
+  if(!noScroll) $("#regTabs").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- NARRATIVES ---------- */
+const losing = D.narratives.filter(n=>n.status==="weak"||n.status==="none");
+$("#narKpis").innerHTML = [
+  [D.narratives.length,"Narratives tracked",""],
+  [losing.length,"Losing or silent",'dn'],
+  [D.narratives.reduce((s,n)=>s+n.ev.theirPosts,0)+" vs "+D.narratives.reduce((s,n)=>s+n.ev.ourPosts,0),"Opposition vs BJP posts on these stories",""],
+  ["38h vs 3h","Our vs AAP reaction time",'dn']
+].map(k=>`<div class="card kpi"><div class="v num ${k[2]}">${k[0]}</div><div class="l">${k[1]}</div></div>`).join("");
+function vsRow(label,them,us,max,unit){ return `<div class="muted">${label}</div><div class="t" data-w="${Math.max(6,them/max*100)}" style="width:0;background:var(--aap)">${them}${unit}</div><div class="t" data-w="${Math.max(6,us/max*100)}" style="width:0;background:var(--saf)">${us}${unit}</div>`; }
+$("#nars").innerHTML = D.narratives.map(n=>{const e=n.ev, ours=n.by[0]==="BJP";return `<div class="nar">
+  <div class="nh"><h4>${n.t}</h4><div class="tagrow">${n.by.map(pb).join("")}<span class="badge b-neu">${n.reach} interactions</span><span class="badge ${(n.trend>0)!==ours?'b-neg':'b-pos'}">${n.trend>0?'▲':'▼'} ${Math.abs(n.trend)}% 7d</span><span class="badge ${NST[n.status][1]}">${NST[n.status][0]}</span></div></div>
+  <div class="tagrow" style="margin-top:6px">${n.regions.map(r=>`<span class="badge b-amb">📍 ${r}</span>`).join("")}</div>
+  <div class="grid g3 mt">
+    <div><div class="k">Evidence — them vs us · last 30 days</div><div class="vs"><div></div><div class="h" style="color:#1D4ED8">${ours?'Opposition':n.by.join(" + ")}</div><div class="h" style="color:var(--saf2)">BJP</div>
+      ${vsRow("Posts",e.theirPosts,e.ourPosts,Math.max(e.theirPosts,e.ourPosts,1),"")}
+      ${vsRow("Engagement",e.theirEng,e.ourEng,Math.max(e.theirEng,e.ourEng,1),"×")}
+      ${vsRow("Replies",e.theirReply,e.ourReply,Math.max(e.theirReply,e.ourReply,1),"%")}</div>
+      <p class="mt" style="font-size:13px"><b>Our response today:</b> ${n.ours}</p></div>
+    <div><div class="k" style="color:var(--neg)">${ours?'Why it works / limits':'Why we are losing'}</div><ul class="clean">${n.why.map((x,i)=>`<li><span class="n n-r">${i+1}</span>${x}</li>`).join("")}</ul></div>
+    <div><div class="k" style="color:var(--saf2)">Counter-plan</div><p>${n.counter}</p>
+      <table class="pb">${n.playbook.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join("")}</table>
+      <p class="mt" style="font-size:12.5px"><span class="badge b-pos">Target</span> ${n.kpi}</p></div>
+  </div></div>`}).join("");
+
+/* ---------- ACTIONS ---------- */
+const AP=D.actionPlan;
+$("#quick").innerHTML = AP.quickWins.map((x,i)=>`<div class="week" style="padding:14px"><div class="w">${i+1}</div><p style="font-size:13px;margin-top:4px">${x}</p></div>`).join("");
+$("#weeks").innerHTML = AP.weeks.map(w=>`<div class="week"><div class="w">${w.w}</div><h4>${w.focus}</h4><ul>${w.items.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+const secCard = (s,cls) => `<div class="card"><h3>${s.h}</h3><ul class="clean">${s.items.map((x,i)=>`<li><span class="n ${cls}">${i+1}</span>${x}</li>`).join("")}</ul></div>`;
+$("#itGrid").innerHTML = AP.it.map(s=>secCard(s,"n-s")).join("") + `<div class="card"><h3>Response time target</h3><div class="kpi"><div class="v num"><span class="dn">38h</span> → <span class="up">6h</span></div><div class="l">From incident to our first post</div></div></div>`;
+$("#groundGrid").innerHTML = AP.ground.map(s=>secCard(s,"n-g")).join("");
+$("#leadTable").innerHTML = `<tr><th>Leader</th><th>This month’s job</th><th class="c">Net today</th></tr>`+AP.leaders.map(l=>{const a=own.find(x=>x.name===l[0]);return `<tr${a?` class="click" onclick="openRep('${a.id}')"`:""}><td><b>${l[0]}</b></td><td>${l[1]}</td><td class="c num ${a&&net(a)<0?'dn':'up'}">${a?sgn(net(a)):'—'}</td></tr>`}).join("");
+$("#bank").innerHTML = `<tr><th>Post idea</th><th>Format</th><th>For</th></tr>`+AP.contentBank.map(c=>`<tr><td>${c[0]}</td><td class="muted">${c[1]}</td><td><span class="badge b-own">${c[2]}</span></td></tr>`).join("");
+$("#kpiT").innerHTML = `<tr><th>Measure</th><th class="c">Today</th><th class="c">In 30 days</th></tr>`+AP.kpis.map(k=>`<tr><td>${k[0]}</td><td class="c num dn">${k[1]}</td><td class="c num up">${k[2]}</td></tr>`).join("");
+$("#donts").innerHTML = AP.donts.map(x=>`<li><span class="n n-r">✕</span>${x}</li>`).join("");
+
+/* ---------- ANALYZE ---------- */
+const chipAcc = D.accounts.filter(a=>a.links.ig||a.links.x);
+$("#chips").innerHTML = chipAcc.map(a=>`<button class="chip" data-u="${a.links.ig||a.links.x}">${a.name}</button>`).join("");
+$$("#chips .chip").forEach(c=>c.onclick=()=>{$("#url").value=c.dataset.u;});
+const STEPS=[["Detecting platform & profile","{p}"],["Fetching 30 days of public posts","{n} posts"],["Collecting comments","{c} comments"],["Reading Gujarati · Hindi · English · Roman Gujarati","4 languages"],["Scoring sentiment & sarcasm",""],["Tagging issues, narratives & seats",""],["Writing the report in plain language",""]];
+function platformOf(u){ return /instagram/.test(u)?"Instagram":/facebook|fb\.com/.test(u)?"Facebook":/x\.com|twitter/.test(u)?"X (Twitter)":/youtube|youtu\.be/.test(u)?"YouTube":""; }
+let running=false;
+$("#runBtn").onclick=async()=>{
+  if(running) return;
+  const u=$("#url").value.trim().toLowerCase(); $("#anaMsg").innerHTML="";
+  if(!u){ $("#url").focus(); return; }
+  const plat=platformOf(u);
+  if(!plat){ $("#steps").innerHTML=""; $("#anaMsg").innerHTML=`<div class="summary mt">Please paste an Instagram, Facebook, X or YouTube link.</div>`; return; }
+  const a=D.accounts.find(x=>Object.values(x.links).some(l=>{ if(!l) return false; const h=l.toLowerCase().replace(/\/$/,"").split("/").pop().replace("@",""); return h && u.includes(h); }));
+  const handle=(u.replace(/[?#].*/,"").replace(/\/$/,"").split("/").pop()||"").replace("@","");
+  running=true;
+  $("#steps").innerHTML=STEPS.map(s=>`<div class="step"><span class="s"></span><span>${s[0]}</span><small class="num">${s[1].replace("{p}",plat+(handle?" · @"+handle:"")).replace("{n}",a?a.posts:"…").replace("{c}",a?fmt(a.comments):"…")}</small></div>`).join("");
+  const els=$$(".step");
+  for(let i=0;i<els.length;i++){
+    els[i].classList.add("run"); await new Promise(r=>setTimeout(r, 380+Math.random()*320));
+    els[i].classList.remove("run"); els[i].classList.add("ok"); els[i].querySelector(".s").textContent="✓";
+    if(!a && i===1){ for(let j=2;j<els.length;j++) els[j].style.display="none";
+      $("#anaMsg").innerHTML=`<div class="summary mt"><b>${plat} · @${handle}</b> is not in the demo dataset. In the pilot, live collection runs for any public link and the report is ready in a few minutes. For today’s demo, pick one of the ${D.accounts.length} tracked accounts above.</div>`; running=false; return; }
+  }
+  running=false; setTimeout(()=>openRep(a.id),350);
+};
+$("#url").addEventListener("keydown",e=>{if(e.key==="Enter")$("#runBtn").click();});
+
+/* ---------- ASK: answers built from the loaded data ---------- */
+const KW = {
+  regions: { "Saurashtra":["saurashtra","સૌરાષ્ટ્ર","kathiyawad","કાઠિયાવાડ"], "North Guj.":["north","ઉત્તર","uttar","banaskantha","બનાસકાંઠા","patan","mehsana","મહેસાણા"], "Central Guj.":["central","મધ્ય","madhya","anand","kheda","dahod"], "South Guj.":["south","દક્ષિણ","dakshin","surat","સુરત","valsad","bharuch"], "Kutch":["kutch","kachchh","કચ્છ","bhuj"], "Ahmedabad":["ahmedabad","amdavad","અમદાવાદ"] },
+  issues: [ ["farmer","khedut","ખેડૂત","kisan","crop","urea","યુરિયા","ખાતર","khatar","sahay","સહાય","relief","pak"], ["road","rasta","રસ્તા","રોડ","pothole","khada","ખાડા","bridge","pul","પુલ"], ["job","nokri","નોકરી","paper","પેપર","bharti","ભરતી","exam","pariksha","પરીક્ષા","rojgar","રોજગાર","youth","yuva"], ["diamond","hira","હીરા","ratnakalakar","રત્નકલાકાર"], ["water","pani","પાણી"], ["meter","મીટર","bill","બિલ","vij","વીજ","light","electricity"], ["price","mongvari","મોંઘવારી","inflation","mehangai"], ["drug","daru","દારૂ","ડ્રગ","liquor","nasha"], ["vikas","વિકાસ","development","infra"], ["cwg","olympic","ઓલિમ્પિક","commonwealth","sports"] ],
+  accounts: { modi:["modi","મોદી"," pm ","narendra","નરેન્દ્ર","pradhanmantri","પ્રધાનમંત્રી"], shah:["amit","અમિત"," shah","શાહ"], bhupendra:["bhupendra","ભૂપેન્દ્ર"," cm ","dada","દાદા","mukhyamantri","મુખ્યમંત્રી"], harsh:["harsh","હર્ષ","sanghavi","સંઘવી"], crpaatil:["paatil","patil","પાટીલ","c.r","cr "], jagdish:["jagdish","જગદીશ","vishwakarma","વિશ્વકર્મા","pramukh","પ્રમુખ"], hardik:["hardik","હાર્દિક"], gopal:["gopal","ગોપાલ","italia","ઇટાલિયા"], aapguj:[" aap "," aap?"," આપ ","kejriwal"], incguj:["congress","કોંગ્રેસ"," inc "], bjpguj:["bjp gujarat","party page","પક્ષ"] },
+  seatsGu: { "Katargam":"કતારગામ","Varachha Road":"વરાછા","Visavadar":"વિસાવદર","Junagadh":"જૂનાગઢ","Morbi":"મોરબી","Amreli":"અમરેલી","Viramgam":"વિરમગામ","Ghatlodia":"ઘાટલોડિયા","Rajkot West":"રાજકોટ","Vadodara City":"વડોદરા","Majura":"મજુરા","Nikol":"નિકોલ","Kamrej":"કામરેજ","Khambhalia":"ખંભાળિયા","Porbandar":"પોરબંદર","Somnath":"સોમનાથ","Botad":"બોટાદ","Dediapada":"ડેડિયાપાડા","Vadgam":"વડગામ","Navsari":"નવસારી" },
+  intents: { plan:["post","પોસ્ટ","karvu","કરવું","shu karie","what should","action","plan","સુધાર","improve","sudhar","strategy"], gain:["gaining","gain","winning","aagal","આગળ","jiti","વધે","vadhe","growing","where is aap","ક્યાં"], risk:["risk","jokham","જોખમ","khatro","ખતરો","seat","બેઠક","lose","harie","હાર"], leader:["leader","neta","નેતા","which","kaya","કયા","kon","કોણ"], why:["why","kem","કેમ","reason","karan","કારણ","negative","naraj","નારાજ","unhappy"] }
+};
+const has = (q,list) => list.some(w=>q.includes(w));
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function answer(qRaw){
+  const q=" "+qRaw.toLowerCase()+" ";
+  const reg=Object.keys(KW.regions).filter(r=>has(q,KW.regions[r]));
+  const iss=KW.issues.map((l,i)=>has(q,l)?i:-1).filter(i=>i>=0);
+  const accIds=Object.keys(KW.accounts).filter(id=>has(q,KW.accounts[id]));
+  const seat=D.seats.find(s=>new RegExp('\\b'+esc(s.n.toLowerCase().split(/[ -]/)[0])+'\\b').test(q) || (KW.seatsGu[s.n]&&q.includes(KW.seatsGu[s.n])));
+  const I=Object.fromEntries(Object.keys(KW.intents).map(k=>[k,has(q,KW.intents[k])]));
+  const out=[], src=[];
+  if(!seat && I.gain){ out.push(`<p>AAP is gaining in:</p><ul>${D.whereTheyWin.map(x=>`<li><b>${x[0]}</b> — ${x[1]}</li>`).join("")}</ul><p>AAP daily interactions went from 18k to 79k in 30 days; BJP from 36k to 72k. Where we can win back: ${D.whereWeCanWin.slice(0,3).map(x=>x[0]).join(", ")}.</p>`); src.push("Opposition Watch · momentum"); return { html: out.join(""), src: "📎 From LokDrishti demo data (sample) · "+D.meta.window+" · "+src.join(" · ") }; }
+  if(seat){
+    const s=seat, g=s.bjp-s.opp, rd=D.regionDetail[s.r];
+    out.push(`<p><b>${s.n}</b> (${s.d}, ${s.r}) — 2022: ${s.w22}${s.now&&s.now!==s.w22?`, now ${s.now} after by-poll`:""}${s.mla?` · ${s.mla}`:""}. Signal: <span class="badge ${ST[s.status][1]}">${ST[s.status][0]}</span></p>`);
+    out.push(`<p>Online mood: BJP <b class="${s.bjp>=0?'up':'dn'}">${sgn(s.bjp)}</b> vs ${s.op} <b>${sgn(s.opp)}</b> (gap ${sgn(g)}). Top local issue: <b>${s.issue}</b>. ${s.note}</p>`);
+    out.push(`<p><b>Do this:</b></p><ul>${STATUS_PLAY[s.status].map(x=>`<li>${x}</li>`).join("")}</ul>`);
+    src.push(`Seat Watch · ${s.n}`, `Region: ${s.r}`);
+  }
+  if(!seat && accIds.length){
+    const a=D.accounts.find(x=>x.id===accIds[0]);
+    out.push(`<p><b>${a.name}</b> — ${a.summary}</p>`);
+    out.push(`<p>Liked for: ${a.likes.slice(0,3).map(x=>`${x[0]} (${x[1]}%)`).join(", ")}.<br>Complaints: ${a.complaints.slice(0,3).map(x=>`${x[0]} (${x[1]}%)`).join(", ")}.</p>`);
+    out.push(`<p><b>${a.side==="own"?"Top actions":"How BJP should respond"}:</b></p><ul>${(a.side==="own"?a.actions:a.counter).slice(0,3).map(x=>`<li>${x}</li>`).join("")}</ul>`);
+    src.push(`${a.name} · ${a.posts} posts · ${fmt(a.comments)} comments`);
+  }
+  if(!seat && !accIds.length && iss.length && I.leader){
+    const kw=KW.issues[iss[0]]; const ranked=own.map(a=>{const c=a.complaints.find(x=>has(" "+x[0].toLowerCase()+" ",kw)||kw.some(w=>x[0].toLowerCase().includes(w)));return c?[a,c]:null}).filter(Boolean).sort((x,y)=>y[1][1]-x[1][1]);
+    if(ranked.length){ out.push(`<p>Ranked by share of negative comments on this issue:</p><ul>${ranked.map(([a,c])=>`<li><b>${a.name}</b> — ${c[0]}: ${c[1]}% of complaints · reply rate ${a.reply}%</li>`).join("")}</ul>`); out.push(`<p><b>Fix:</b> ${ranked[0][0].actions[0]}</p>`); src.push(`${ranked.length} BJP accounts compared`); }
+  }
+  if(!seat && !accIds.length && (iss.length && !I.leader || reg.length)){
+    const regs = reg.length?reg:[];
+    iss.forEach(ii=>{
+      const is=D.issues[ii];
+      const ranks=D.regions.map((r,ri)=>[r,is.v[ri]]).sort((a,b)=>b[1]-a[1]);
+      const nar=D.narratives.find(n=>is.k.toLowerCase().split(/[ ,&]+/).some(w=>w.length>3&&n.t.toLowerCase().includes(w)));
+      const focus = regs.length? regs.map(r=>`${r}: <b>${is.v[D.regions.indexOf(r)]}</b>/100`).join(", ") : `hottest in ${ranks.slice(0,2).map(x=>`${x[0]} (${x[1]})`).join(" and ")}`;
+      out.push(`<p><b>${is.k}</b> — ${focus}. ${is.tone<0?"This issue hurts BJP.":is.tone>0?"This issue helps BJP.":"Mixed for BJP."}</p>`);
+      regs.forEach(r=>{const hit=D.regionDetail[r].issues.find(x=>x[0].split(" ")[0]===is.k.split(" ")[0]); if(hit) out.push(`<p>What people say in ${r}: ${hit[2]}</p>`);});
+      if(nar) out.push(`<p>Narrative: <b>${nar.t}</b> — ${NST[nar.status][0].toLowerCase()}. Opposition posted ${nar.ev.theirPosts}×, we posted ${nar.ev.ourPosts}×. <b>Counter:</b> ${nar.counter}</p>`);
+    });
+    if(!iss.length) regs.forEach(r=>{const rd=D.regionDetail[r]; out.push(`<p><b>${r}</b> (${rd.seats} seats) — ${rd.mood}</p><p>Net mood: BJP ${sgn(rd.net.BJP)}, AAP ${sgn(rd.net.AAP)}, INC ${sgn(rd.net.INC)}. Top issues: ${rd.issues.slice(0,3).map(x=>x[0]).join(", ")}. Hotspots: ${rd.hotspots.join(", ")}.</p><p><b>Do this:</b></p><ul>${rd.actions.map(x=>`<li>${x}</li>`).join("")}</ul>`);});
+    src.push(`Issues by Region${regs.length?" · "+regs.join(", "):""}`);
+  }
+  if(!out.length && I.gain){ out.push(`<p>AAP is gaining in:</p><ul>${D.whereTheyWin.map(x=>`<li><b>${x[0]}</b> — ${x[1]}</li>`).join("")}</ul><p>AAP daily interactions went from 18k to 79k in 30 days; BJP from 36k to 72k.</p>`); src.push("Opposition Watch · momentum"); }
+  if(!out.length && I.plan){ out.push(`<p>This week, in order:</p><ul>${AP.quickWins.map(x=>`<li>${x}</li>`).join("")}</ul><p>Best-performing formats: Gujarati reels with real people, 30–60 sec, posted 8–10 PM.</p>`); src.push("Action Plan · 30-day targets"); }
+  if(!out.length && I.why){ out.push(`<p>Why people are negative about BJP online:</p><ul>${D.overview.whyUsNegative.map(x=>`<li><b>${x[0]}</b> (${x[1]}%) — ${x[2]}</li>`).join("")}</ul>`); src.push("State Pulse · drivers"); }
+  if(!out.length && I.risk){ const r=D.seats.filter(s=>s.status==="risk"); out.push(`<p>${r.length} tracked seats are at risk:</p><ul>${r.map(s=>`<li><b>${s.n}</b> (${s.d}) — BJP ${sgn(s.bjp)} vs ${s.op} ${sgn(s.opp)} · ${s.issue}</li>`).join("")}</ul>`); src.push("Seat Watch"); }
+  if(!out.length){ out.push(`<p>${D.overview.headline}</p><p class="muted">Tip: ask about a leader (Hardik, Gopal Italia), a seat (Katargam, Morbi), a region (Saurashtra, Surat) or an issue (ખેડૂત, paper leak, pani, smart meter).</p>`); src.push("State Pulse"); }
+  return { html: out.join(""), src: "📎 From LokDrishti demo data (sample) · "+D.meta.window+" · "+src.join(" · ") };
+}
+$("#qchips").innerHTML = D.qa.map((q,i)=>`<button class="chip gu" data-i="${i}">${q}</button>`).join("");
+$$("#qchips .chip").forEach(c=>c.onclick=()=>{$("#askIn").value=D.qa[c.dataset.i]; ask();});
+$("#askBtn").onclick=ask; $("#askIn").addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
+function ask(){
+  const q=$("#askIn").value.trim(); if(!q) return;
+  const box=$("#ans"), t=$("#ansText"); box.classList.add("show");
+  t.innerHTML=`<p class="muted">Searching the data…</p>`; $("#ansSrc").textContent="";
+  setTimeout(()=>{ const a=answer(q); t.innerHTML=a.html; $("#ansSrc").textContent=a.src; }, 700);
+}
+
+/* keyboard: 1-9, 0 to jump pages */
+document.addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT") return; const k=parseInt(e.key); if(!isNaN(k)) go(PAGES[(k+9)%10][0]); });
+showRegion("Saurashtra",true);
+/* deep links: #seats, #rep=bhupendra, #seat=Katargam, #region=Kutch, #ask=question */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)); const [k,v]=h.split("=");
+  if(k==="rep"&&v) return openRep(v);
+  if(k==="seat"&&v){ go("seats"); return openSeat(v); }
+  if(k==="region"&&v){ go("issues"); return showRegion(v); }
+  if(k==="ask"&&v){ go("ask"); $("#askIn").value=v; return ask(); }
+  go(PAGES.some(p=>p[0]===k)?k:"overview");
+}
+window.addEventListener("hashchange",route); route();
+</script>
+</body>
+</html>
